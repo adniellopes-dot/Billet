@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réservation - Concert Teodoro Lopes</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; margin:0; padding:0; }
+    header { background:#222; color:#fff; text-align:center; padding:20px; }
+    main { max-width:600px; margin:30px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+    label { display:block; margin-top:15px; font-weight:bold; }
+    input, select, button { width:100%; padding:10px; margin-top:5px; border:1px solid #ccc; border-radius:5px; }
+    button { background:#222; color:#fff; font-weight:bold; cursor:pointer; margin-top:20px; }
+    button:hover { background:#444; }
+    .ticket { display:none; background:#fafafa; border:1px solid #ccc; padding:15px; margin-top:20px; border-radius:8px; }
+    .row { display:flex; justify-content:space-between; gap:10px; margin-top:15px; }
+    .row button { flex:1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Concert Musical de Teodoro Lopes</h1>
+    <p>📍 24 Rue du Docteur Mazet, 38000 Grenoble, France<br>📅 25 septembre 2025<br>🎟 Capacité : 300 places (gratuit)</p>
+  </header>
+
+  <main>
+    <h2>Réservez votre billet gratuit</h2>
+    <form id="form">
+      <label>Nom complet</label>
+      <input type="text" id="nom" required>
+
+      <label>Email</label>
+      <input type="email" id="email" required>
+
+      <label>Nombre de billets</label>
+      <select id="qtd" required>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+      </select>
+
+      <button type="submit">Réserver</button>
+    </form>
+
+    <div class="ticket" id="ticket">
+      <h3>🎟 Votre Billet</h3>
+      <p><b>Nom :</b> <span id="t-nom"></span></p>
+      <p><b>Email :</b> <span id="t-email"></span></p>
+      <p><b>Nombre de billets :</b> <span id="t-qtd"></span></p>
+      <p><b>Événement :</b> Concert Musical de Teodoro Lopes</p>
+      <p><b>Date :</b> 25 septembre 2025</p>
+      <p><b>Lieu :</b> 24 Rue du Docteur Mazet, 38000 Grenoble, France</p>
+      <p><b>Code billet :</b> <span id="t-code"></span></p>
+
+      <div class="row">
+        <button id="btn-ics">Ajouter au calendrier (.ics)</button>
+        <button id="btn-pdf">Télécharger billet en PDF</button>
+        <button id="btn-print">Imprimer</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const form = document.getElementById("form");
+    const ticket = document.getElementById("ticket");
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      const nom = document.getElementById("nom").value;
+      const email = document.getElementById("email").value;
+      const qtd = document.getElementById("qtd").value;
+      const code = "BILLET-" + Math.random().toString(36).substr(2, 8).toUpperCase();
+
+      document.getElementById("t-nom").textContent = nom;
+      document.getElementById("t-email").textContent = email;
+      document.getElementById("t-qtd").textContent = qtd;
+      document.getElementById("t-code").textContent = code;
+
+      ticket.style.display = "block";
+      ticket.scrollIntoView({behavior:"smooth"});
+    };
+
+    // 📅 Ajouter au calendrier (.ics)
+    document.getElementById("btn-ics").onclick = () => {
+      const ics = `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+SUMMARY:Concert Musical de Teodoro Lopes
+DTSTART:20250925T190000
+DTEND:20250925T210000
+LOCATION:24 Rue du Docteur Mazet, 38000 Grenoble, France
+DESCRIPTION:Concert gratuit de Teodoro Lopes
+END:VEVENT
+END:VCALENDAR`;
+      const blob = new Blob([ics], { type: "text/calendar" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "concert_teodoro.ics";
+      a.click();
+    };
+
+    // 🖨 Impression
+    document.getElementById("btn-print").onclick = () => {
+      window.print();
+    };
+
+    // 📄 PDF billet
+    document.getElementById("btn-pdf").onclick = () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const nom = document.getElementById("t-nom").textContent;
+      const email = document.getElementById("t-email").textContent;
+      const qtd = document.getElementById("t-qtd").textContent;
+      const code = document.getElementById("t-code").textContent;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text("🎟 Billet de Concert", 20, 20);
+
+      doc.setFontSize(14);
+      doc.text("Concert Musical de Teodoro Lopes", 20, 35);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(12);
+      doc.text("Nom : " + nom, 20, 50);
+      doc.text("Email : " + email, 20, 60);
+      doc.text("Nombre de billets : " + qtd, 20, 70);
+      doc.text("Date : 25 septembre 2025", 20, 80);
+      doc.text("Lieu : 24 Rue du Docteur Mazet, 38000 Grenoble, France", 20, 90);
+      doc.text("Code billet : " + code, 20, 110);
+
+      doc.setFontSize(10);
+      doc.text("Veuillez présenter ce billet à l'entrée.", 20, 130);
+
+      doc.save("billet_teodoro.pdf");
+    };
+  </script>
+</body>
+</html>
+
+
